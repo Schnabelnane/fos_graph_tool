@@ -196,13 +196,14 @@ class CallbackHandler:
 
         from datetime import datetime
         ts = datetime.now().strftime("%Y%m%d%H%M%S")
-        out_dir = Path(self.window.last_import_folder) / "graphOUT"
+        # Obere Ebene nutzen, damit graphOUT direkt unter PP_01 liegt
+        out_dir = Path(self.window.last_import_folder).parent / "graphOUT"
         out_dir.mkdir(exist_ok=True, parents=True)
         filename = f"Screenshot_{ts}.png"
 
         # Original
         self.export_manager.save_plot_screenshot_to_folder(
-            plottag='main_plot',
+            'main_plot',
             filename=filename,
             target_folder=out_dir
         )
