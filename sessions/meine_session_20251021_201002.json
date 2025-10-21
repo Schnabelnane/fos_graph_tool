@@ -1,0 +1,50 @@
+{
+  "version": "1.0",
+  "timestamp": "2025-10-21T20:10:02.512311",
+  "current_sample": 487,
+  "last_import_folder": "C:\\Users\\H\\FOS\\#out_tare\\PP_01\\4 patch x2",
+  "graphs": {
+    "1": {
+      "folder_path": "C:\\Users\\H\\FOS\\#out_tare\\PP_01\\4 patch x2",
+      "name": "4 patch x2"
+    },
+    "2": {
+      "folder_path": "C:\\Users\\H\\FOS\\#out_tare\\PP_01\\1 patch",
+      "name": "1 patch"
+    }
+  },
+  "filter_settings": {
+    "mean_of_samples": true,
+    "samples_for_mean": 5,
+    "gausi_of_x": false,
+    "gausi_window": 10,
+    "gausi_std": 0.5,
+    "savgol_of_x": true,
+    "savgol_window": 7,
+    "savgol_poly": 3,
+    "remove_iqr": false,
+    "iqr_factor": 1.5,
+    "remove_zscore": true,
+    "zscore_thresh": 3.0
+  },
+  "visibility": {
+    "spec01_1": false,
+    "spec02_1": false,
+    "inn01_1": false,
+    "inn02_1": false,
+    "out01_1": false,
+    "out02_1": false,
+    "spec01_2": true,
+    "spec02_2": true,
+    "inn01_2": true,
+    "inn02_2": false,
+    "out01_2": true,
+    "out02_2": false,
+    "spec01_3": true,
+    "spec02_3": true,
+    "inn01_3": false,
+    "inn02_3": false,
+    "out01_3": false,
+    "out02_3": false
+  }
+}

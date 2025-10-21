@@ -219,18 +219,13 @@ class FOSMainWindow:
         dpg.start_dearpygui()
         dpg.destroy_context()
 
-
     def get_current_state(self) -> dict:
-        """
-        Extrahiert aktuellen Tool-Zustand.
-
-        Returns:
-            Dictionary mit allen relevanten Parametern
-        """
         state = {
             'version': '1.0',
             'timestamp': datetime.now().isoformat(),
             'current_sample': self.current_sample,
+            # NEU: Export-Ordner mit sichern
+            'last_import_folder': str(self.last_import_folder) if self.last_import_folder else None,
             'graphs': {},
             'filter_settings': {},
             'visibility': {}
@@ -257,7 +252,7 @@ class FOSMainWindow:
             if dpg.does_item_exist(tag):
                 state['filter_settings'][tag] = dpg.get_value(tag)
 
-        # Curve-Sichtbarkeit
+        # Sichtbarkeit
         from config import CURVE_TYPES
         for graph_id in range(1, 4):
             for curve in CURVE_TYPES:
@@ -267,25 +262,26 @@ class FOSMainWindow:
 
         return state
 
-    def restore_state(self, state: dict):
-        """
-        Stellt Tool-Zustand wieder her.
 
-        Args:
-            state: Dictionary aus get_current_state() oder load_session()
-        """
-        # Sample wiederherstellen
+    def restore_state(self, state: dict):
+        # 1) Sample
         if 'current_sample' in state:
             self.current_sample = state['current_sample']
             if dpg.does_item_exist('sample_input_main'):
                 dpg.set_value('sample_input_main', self.current_sample)
 
-        # Graphen laden
+        # 2) Export-Ordner wiederherstellen
+        folder = state.get('last_import_folder')
+        if folder:
+            self.last_import_folder = Path(folder)
+        else:
+            self.last_import_folder = None
+
+        # 3) Graphen
         if 'graphs' in state:
             for graph_id_str, graph_info in state['graphs'].items():
                 graph_id = int(graph_id_str)
                 folder_path = Path(graph_info['folder_path'])
-
                 if folder_path.exists():
                     success, msg = self.data_manager.load_graph(graph_id, folder_path)
                     if success:
@@ -294,20 +290,19 @@ class FOSMainWindow:
                         dpg.set_value(f'text_selected_file_{graph_id}', graph.name)
                         self.callbacks._create_line_series_for_graph(graph_id)
 
-        # Filter-Einstellungen
+        # 4) Filter-Einstellungen
         if 'filter_settings' in state:
             for tag, value in state['filter_settings'].items():
                 if dpg.does_item_exist(tag):
                     dpg.set_value(tag, value)
 
-        # Sichtbarkeit
+        # 5) Sichtbarkeit
         if 'visibility' in state:
             for tag, is_visible in state['visibility'].items():
                 if dpg.does_item_exist(tag):
                     dpg.set_value(tag, is_visible)
-                    # Trigger Checkbox-Callback
                     self.callbacks.on_checkbox_curve(tag, is_visible)
 
-        # Plot aktualisieren
+        # 6) Plot aktualisieren
         self.callbacks.update_plot(self.current_sample)
         print("State wiederhergestellt")

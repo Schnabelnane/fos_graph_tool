@@ -281,6 +281,16 @@ class PlotView:
             width=BUTTON_WIDTH
         )
 
+        # NEU: Matplotlib-Export-Button
+        dpg.add_button(
+            label='In Matplotlib öffnen',
+            callback=self.callbacks.on_open_matplotlib,
+            width=BUTTON_WIDTH
+        )
+
+        dpg.add_separator()
+        dpg.add_text('Session Management')
+
         dpg.add_separator()
         dpg.add_text('Session Management')
 
