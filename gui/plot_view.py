@@ -4,7 +4,7 @@ Plot-View Tab - Hauptansicht mit Graph-Vergleich.
 import dearpygui.dearpygui as dpg
 from typing import TYPE_CHECKING
 from config import (
-    PLOT_WIDTH, PLOT_HEIGHT, BUTTON_WIDTH, INPUT_WIDTH,
+    PLOT_WIDTH, PLOT_HEIGHT, BUTTON_WIDTH, BUTTON_WIDTH_60, INPUT_WIDTH,
     CURVE_TYPES, DEFAULT_SAMPLE, AXIS_PRESETS,
     GAUSS_WINDOW_DEFAULT, GAUSS_STD_DEFAULT,
     SAVGOL_WINDOW_DEFAULT, SAVGOL_POLY_DEFAULT,
@@ -275,24 +275,30 @@ class PlotView:
     def _build_export_controls(self):
         """Export-Funktionen."""
         dpg.add_text('Export')
-        dpg.add_button(
-            label='Screenshot speichern',
-            callback=self.callbacks.on_save_screenshot,
-            width=BUTTON_WIDTH
-        )
+        with dpg.group(horizontal=True):
 
-        # NEU: Matplotlib-Export-Button
-        dpg.add_button(
-            label='In Matplotlib öffnen',
-            callback=self.callbacks.on_open_matplotlib,
-            width=BUTTON_WIDTH
-        )
+            dpg.add_button(
+                label='Screenshot Plot',
+                callback=self.callbacks.on_save_screenshot_plot,
+                width=BUTTON_WIDTH_60
+            )
+            dpg.add_button(
+                label='Screenshot GUI',
+                callback=self.callbacks.on_save_screenshot_full,
+                width=BUTTON_WIDTH_60
+            )
+
+
+            # NEU: Matplotlib-Export-Button
+            dpg.add_button(
+                label='In Matplotlib öffnen',
+                callback=self.callbacks.on_open_matplotlib,
+                width=BUTTON_WIDTH_60
+            )
 
         dpg.add_separator()
         dpg.add_text('Session Management')
 
-        dpg.add_separator()
-        dpg.add_text('Session Management')
 
         # Session-Name Input
         dpg.add_input_text(

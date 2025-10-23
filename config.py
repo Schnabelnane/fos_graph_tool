@@ -16,6 +16,7 @@ WINDOW_HEIGHT: int = 900
 PLOT_WIDTH: int = 800
 PLOT_HEIGHT: int = 600
 BUTTON_WIDTH: int = 300
+BUTTON_WIDTH_60: int = 200
 INPUT_WIDTH: int = 100
 
 # === Farben (RGBA) ===

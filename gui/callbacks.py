@@ -10,7 +10,7 @@ import pandas as pd
 import numpy as np
 import threading
 from utils.filters import remove_outliers_iqr, remove_outliers_zscore, apply_gaussian_filter, apply_savgol_filter
-from utils.matplotlib_launcher import launch_matplotlib_window
+
 
 if TYPE_CHECKING:
     from .main_window import FOSMainWindow
@@ -189,25 +189,46 @@ class CallbackHandler:
 
 
     # === Export Callbacks ===
-    def on_save_screenshot(self, sender, app_data):
-        if not self.window.last_import_folder:
-            print("ERROR: Keine Daten importiert - Export nicht möglich")
-            return
 
-        from datetime import datetime
-        ts = datetime.now().strftime("%Y%m%d%H%M%S")
-        # Obere Ebene nutzen, damit graphOUT direkt unter PP_01 liegt
+    def on_save_screenshot_plot(self, sender, app_data):
+        """Screenshot nur Plot."""
+        from pathlib import Path
+        if not self.window.last_import_folder:
+            print("ERROR: Keine Daten importiert")
+            return
         out_dir = Path(self.window.last_import_folder).parent / "graphOUT"
         out_dir.mkdir(exist_ok=True, parents=True)
-        filename = f"Screenshot_{ts}.png"
+        self.export_manager.save_plot_only('main_plot', 'Plot', out_dir)
 
-        # Original
-        self.export_manager.save_plot_screenshot_to_folder(
-            'main_plot',
-            filename=filename,
-            target_folder=out_dir
-        )
-        print(f"Screenshot exportiert nach: {out_dir}")
+    def on_save_screenshot_full(self, sender, app_data):
+        """Screenshot gesamte GUI."""
+        from pathlib import Path
+        if not self.window.last_import_folder:
+            print("ERROR: Keine Daten importiert")
+            return
+        out_dir = Path(self.window.last_import_folder).parent / "graphOUT"
+        out_dir.mkdir(exist_ok=True, parents=True)
+        self.export_manager.save_full_gui('GUI', out_dir)
+
+    # def on_save_screenshot(self, sender, app_data):
+    #     if not self.window.last_import_folder:
+    #         print("ERROR: Keine Daten importiert - Export nicht möglich")
+    #         return
+    #
+    #     from datetime import datetime
+    #     ts = datetime.now().strftime("%Y%m%d%H%M%S")
+    #     # Obere Ebene nutzen, damit graphOUT direkt unter PP_01 liegt
+    #     out_dir = Path(self.window.last_import_folder).parent / "graphOUT"
+    #     out_dir.mkdir(exist_ok=True, parents=True)
+    #     filename = f"Screenshot_{ts}.png"
+    #
+    #     # Original
+    #     self.export_manager.save_plot_screenshot_to_folder(
+    #         'main_plot',
+    #         filename=filename,
+    #         target_folder=out_dir
+    #     )
+    #     print(f"Screenshot exportiert nach: {out_dir}")
 
 
     # === Plot Update (Kern-Funktion) ===
@@ -466,88 +487,18 @@ class CallbackHandler:
 
         print(f"Graph {graph_id} vollständig exportiert nach: {export_dir}")
 
-
     def on_open_matplotlib(self, sender):
-        """
-        Öffnet Matplotlib-Fenster mit allen aktuell sichtbaren Kurven.
-        Überträgt Achsenlimits, Beschriftungen und Daten.
-        """
-        # 1. Alle aktiven Kurven sammeln
+        from gui.mpl_view import launch_mpl_window
+        import multiprocessing
+
+        # Kurven sammeln
         active_curves = []
-        for graph_id in range(1, 4):
-            graph = self.window.data_manager.get_graph(graph_id)
-            if not graph or not graph.is_loaded:
-                continue
+        # … wie gehabt …
 
-            # Sample für diesen Graph ermitteln (mit Alignment)
-            if graph_id == 1:
-                sample = self.window.current_sample
-            else:
-                aa_tag = f'AA_graph_{graph_id}'
-                if dpg.does_item_exist(aa_tag) and dpg.get_value(aa_tag):
-                    sample = self.data_manager.get_aligned_sample(graph_id, self.window.current_sample)
-                else:
-                    offset_tag = f'sample_align_{graph_id}'
-                    offset = dpg.get_value(offset_tag) if dpg.does_item_exist(offset_tag) else 0
-                    sample = self.window.current_sample + offset
-
-            # Für jede Kurve prüfen, ob sichtbar
-            for curve in CURVE_TYPES:
-                checkbox_tag = f'{curve}_{graph_id}'
-                if not dpg.does_item_exist(checkbox_tag) or not dpg.get_value(checkbox_tag):
-                    continue
-
-                # Daten holen (mit aktuellen Filtern)
-                x_data, y_data = graph.get_sample_data(
-                    curve=curve,
-                    sample=sample,
-                    mean_samples=dpg.get_value('samples_for_mean')
-                                 if dpg.get_value('mean_of_samples') else 1,
-                    gaussian=dpg.get_value('gausi_of_x'),
-                    gaussian_params={'window': dpg.get_value('gausi_window'),
-                                     'std': dpg.get_value('gausi_std')}
-                                   if dpg.get_value('gausi_of_x') else None,
-                    savgol=dpg.get_value('savgol_of_x'),
-                    savgol_params={'window': dpg.get_value('savgol_window'),
-                                   'poly': dpg.get_value('savgol_poly')}
-                                  if dpg.get_value('savgol_of_x') else None,
-                    remove_iqr=dpg.get_value('remove_iqr'),
-                    iqr_factor=dpg.get_value('iqr_factor'),
-                    remove_zscore=dpg.get_value('remove_zscore'),
-                    zscore_thresh=dpg.get_value('zscore_thresh')
-                )
-                if not x_data or not y_data:
-                    continue
-
-                active_curves.append({
-                    'label': f'{graph.name}_{curve}',
-                    'x': x_data,
-                    'y': y_data
-                })
-
-        # 2. Falls keine Kurven aktiv
-        if not active_curves:
-            print("Keine aktiven Kurven zum Export")
-            return
-
-        # 3. Achsenlimits aus DearPyGui holen
-        xlim = dpg.get_axis_limits('x_axis_main')
-        ylim = dpg.get_axis_limits('y_axis_main')
-
-        # 4. Beschriftungen
-        xlabel = "Position [mm]"
-        ylabel = "Dehnung [μm/m]"
-        title  = "FOS Vergleichsmessung"
-
-        # 5. Matplotlib-Fenster im Main-Thread öffnen
-        launch_matplotlib_window(
-            active_curves,
-            title,
-            xlabel,
-            ylabel,
-            xlim,
-            ylim
+        # Prozess statt Thread
+        p = multiprocessing.Process(
+            target=launch_mpl_window,
+            args=(active_curves,),
+            daemon=True
         )
-
-        print(f"Matplotlib-Fenster geöffnet mit {len(active_curves)} Kurven")
-
+        p.start()
