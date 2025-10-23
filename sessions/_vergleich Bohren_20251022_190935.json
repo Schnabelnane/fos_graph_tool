@@ -1,0 +1,50 @@
+{
+  "version": "1.0",
+  "timestamp": "2025-10-22T19:09:35.817725",
+  "current_sample": 446,
+  "last_import_folder": "C:\\Users\\H\\FOS\\#out_tare\\PP_01\\3 bohren 6x8",
+  "graphs": {
+    "1": {
+      "folder_path": "C:\\Users\\H\\FOS\\#out_tare\\PP_01\\2 bohren 4x5",
+      "name": "2 bohren 4x5"
+    },
+    "2": {
+      "folder_path": "C:\\Users\\H\\FOS\\#out_tare\\PP_01\\3 bohren 6x8",
+      "name": "3 bohren 6x8"
+    }
+  },
+  "filter_settings": {
+    "mean_of_samples": true,
+    "samples_for_mean": 5,
+    "gausi_of_x": false,
+    "gausi_window": 10,
+    "gausi_std": 0.5,
+    "savgol_of_x": true,
+    "savgol_window": 11,
+    "savgol_poly": 3,
+    "remove_iqr": false,
+    "iqr_factor": 1.5,
+    "remove_zscore": true,
+    "zscore_thresh": 4.299998760223389
+  },
+  "visibility": {
+    "spec01_1": true,
+    "spec02_1": false,
+    "inn01_1": true,
+    "inn02_1": false,
+    "out01_1": true,
+    "out02_1": false,
+    "spec01_2": true,
+    "spec02_2": false,
+    "inn01_2": true,
+    "inn02_2": false,
+    "out01_2": true,
+    "out02_2": false,
+    "spec01_3": true,
+    "spec02_3": false,
+    "inn01_3": true,
+    "inn02_3": false,
+    "out01_3": true,
+    "out02_3": false
+  }
+}
